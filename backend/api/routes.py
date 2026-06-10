@@ -67,11 +67,16 @@ def predict(request: ClassificationRequest):
     } """
 
 from fastapi import APIRouter, HTTPException
-from services.Sliding_Window.overlapping_window import OverlappingWindow
+""" from services.Sliding_Window.overlapping_window import OverlappingWindow
 from services.Sliding_Window.overlapping_window_char import OverlappingWindowChar
 from schemas.response import PredictionResponse
 from schemas.request import ClassificationRequest
-from services.predictor import predict_text
+from services.predictor import predict_text """
+from backend.services.Sliding_Window.overlapping_window import OverlappingWindow
+from backend.services.Sliding_Window.overlapping_window_char import OverlappingWindowChar
+from backend.schemas.response import PredictionResponse
+from backend.schemas.request import ClassificationRequest
+from backend.services.predictor import predict_text 
 
 router = APIRouter()
 

@@ -1,5 +1,6 @@
 from typing import List
-from services.predictor import predict_text
+""" from services.predictor import predict_text """
+from backend.services.predictor import predict_text
 
 class OverlappingWindowChar:
 
