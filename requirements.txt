@@ -10,3 +10,5 @@ zstandard
 xgboost
 torch
 transformers
+fastapi
+uvicorn[standard]
