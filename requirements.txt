@@ -1,0 +1,12 @@
+joblib
+scikit-learn==1.8.0
+pandas
+numpy
+joblib
+nltk
+wordfreq
+textstat
+zstandard
+xgboost
+torch
+transformers
