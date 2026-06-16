@@ -74,7 +74,7 @@ class ModelRegistry:
     def load_all(self,dl_variant: str= "onnx"):
         self.load_ml("binary")
         self.load_ml("model")
-        self.load_dl("binary",dl_variant)
+        #self.load_dl("binary",dl_variant)
         #missing dl
 
     def load_ml(self, model_name: str):
