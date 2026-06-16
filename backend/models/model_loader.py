@@ -41,8 +41,8 @@ class TemperatureScaler(nn.Module):
         return logits / self.temperature.clamp(min=1e-3)
  """
 class ModelRegistry:
-    ML_DIR  = "models/ml"
-    DL_BASE = "models/models/dl/DeepLearning"
+    ML_DIR  = "backend/models/ml"
+    DL_BASE = "backend/models/models/dl/DeepLearning"
  
     DL_DIRS = {
         "statedict":   os.path.join(DL_BASE, "v1_statedict"),
