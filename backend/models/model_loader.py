@@ -7,14 +7,14 @@ import warnings
  
 import joblib
 import numpy as np
-import torch
-from torch import nn
-from transformers import BertTokenizer, BertModel
+#import torch
+#rom torch import nn
+#from transformers import BertTokenizer, BertModel
  
 logger = logging.getLogger(__name__)
 
  
-class BinaryClassifier(nn.Module):
+""" class BinaryClassifier(nn.Module):
     def __init__(self, model_name: str, dropout: float = 0.3):
         super().__init__()
         self.bert     = BertModel.from_pretrained(model_name)
@@ -29,9 +29,9 @@ class BinaryClassifier(nn.Module):
         x   = self.dropout(out.last_hidden_state[:, 0, :])
         x   = self.relu(self.fc1(x))
         x   = self.dropout2(x)
-        return self.fc2(x).squeeze(-1)
+        return self.fc2(x).squeeze(-1) """
  
- 
+"""  
 class TemperatureScaler(nn.Module):
     def __init__(self):
         super().__init__()
@@ -39,7 +39,7 @@ class TemperatureScaler(nn.Module):
  
     def forward(self, logits):
         return logits / self.temperature.clamp(min=1e-3)
-
+ """
 class ModelRegistry:
     ML_DIR  = "models/ml"
     DL_BASE = "models/models/dl/DeepLearning"
@@ -68,8 +68,8 @@ class ModelRegistry:
         self._dl_scaler     = None   # statedict / torchscript
         self._dl_session    = None   # onnx
  
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        logger.info(f"ModelRegistry initialised — device: {self.device}")   
+        #self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        #logger.info(f"ModelRegistry initialised — device: {self.device}")   
 
     def load_all(self,dl_variant: str= "onnx"):
         self.load_ml("binary")
@@ -92,13 +92,13 @@ class ModelRegistry:
         self.vectorizers["default"] = joblib.load("models/models/best_model.joblib")
     """
 
-    def load_dl(self, model_name: str = "binary", variant: str = "statedict"):
-        """
+    """ def load_dl(self, model_name: str = "binary", variant: str = "statedict"):
+        
         Load a BERT DL model into dl_models[model_name].
  
         model_name: logical name stored in dl_models (e.g. "binary")
         variant:    "statedict" | "torchscript" | "onnx"
-        """
+        
         if variant not in self.DL_DIRS:
             raise ValueError(f"Unknown DL variant '{variant}'. Choose from: {list(self.DL_DIRS)}")
  
@@ -193,7 +193,7 @@ class ModelRegistry:
             else ["CPUExecutionProvider"]
         )
         self._dl_session = ort.InferenceSession(onnx_path, providers=providers)
- 
+  """
     # ── Inference ──────────────────────────────────────────────────────────────
  
     def predict_ml(self, model_name: str, text: str) -> dict:
@@ -209,8 +209,8 @@ class ModelRegistry:
         label     = int(model.predict(features)[0])
         return {"label": label, "probability": round(prob, 4)}
  
-    def predict_dl(self, text: str,model_name) -> dict:
-        """Run the loaded DL model. Dispatches to the correct variant."""
+    """ def predict_dl(self, text: str,model_name) -> dict:
+        ""Run the loaded DL model. Dispatches to the correct variant.
         if self.dl_variant is None:
             raise RuntimeError("No DL model loaded. Call load_dl() first.")
  
@@ -263,7 +263,7 @@ class ModelRegistry:
         )[0][0]
         logit /= self.dl_temp_weight
         prob   = 1 / (1 + math.exp(-float(logit)))
-        return {"label": int(prob > self.dl_threshold), "probability": round(prob, 4)}
+        return {"label": int(prob > self.dl_threshold), "probability": round(prob, 4)} """
  
     # ── Status ─────────────────────────────────────────────────────────────────
  
