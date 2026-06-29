@@ -81,12 +81,14 @@ class ModelRegistry:
         #missing dl
 
     def load_ml(self, model_name: str):
+        print("BASE_DIR:", BASE_DIR)
+        print("Files in BASE_DIR:", list(BASE_DIR.rglob("*.joblib")))
         if model_name == "binary":
-            self.ml_models["binary"] = joblib.load(BASE_DIR /"ml/binary_model.joblib")
-            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "binary_model.joblib")
+            self.ml_models["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "binary_model.joblib")
+            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "binary_model.joblib")
         elif model_name == "model":
-            self.ml_models["model"] = joblib.load(BASE_DIR /"ml/model_detection.joblib")
-            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "ml/model_detection.joblib")
+            self.ml_models["model"] = joblib.load(BASE_DIR / "models" / "ml" / "model_detection.joblib")
+            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "models" / "ml" / "model_detection.joblib")
 
     """ def load(self,model_name, model_type):
         if model_type.equals("ml"):
