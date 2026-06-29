@@ -114,12 +114,17 @@ from backend.pipeline.preprocessing import clean_text
 from backend.pipeline.features_extractor import FeatureExtractor
 import joblib
 import pandas as pd
+from pathlib import Path
 import numpy as np
 
 
 # ── Label maps ────────────────────────────────────────────────────────────────
 BINARY_LABEL_MAP  = {0: "Human", 1: "AI"}
 MODEL_LABEL_MAP   = {0: "deepseek", 1: "gpt", 2: "llama"}
+
+BASE_DIR = Path(__file__).parent
+
+REFERENCE_MODELS = (BASE_DIR / "models" / "reference_models_binary.joblib")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -144,7 +149,7 @@ def predict_text(text, model_name, model_type):
 # ══════════════════════════════════════════════════════════════════════════════
 
 def predict_binary(text, model_name, model_type,
-                   reference_models_path="models/models/reference_models_binary.joblib"):
+                   reference_models_path=REFERENCE_MODELS):
 
     if model_type == "dl":
         # ── DL path: use registry.predict_dl() which handles all three variants ──
@@ -175,7 +180,7 @@ def predict_binary(text, model_name, model_type,
 # ══════════════════════════════════════════════════════════════════════════════
 
 def predict_model(text, model_name, model_type,
-                  reference_models_path="models/models/reference_models_binary.joblib"):
+                  reference_models_path=REFERENCE_MODELS):
 
     if model_type == "dl":
         # Placeholder — add a DL model-detection model here when available
