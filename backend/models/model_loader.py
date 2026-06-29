@@ -7,11 +7,14 @@ import warnings
  
 import joblib
 import numpy as np
+from pathlib import Path
 #import torch
 #rom torch import nn
 #from transformers import BertTokenizer, BertModel
  
 logger = logging.getLogger(__name__)
+
+BASE_DIR = Path(__file__).parent
 
  
 """ class BinaryClassifier(nn.Module):
@@ -41,14 +44,14 @@ class TemperatureScaler(nn.Module):
         return logits / self.temperature.clamp(min=1e-3)
  """
 class ModelRegistry:
-    ML_DIR  = "backend/models/ml"
-    DL_BASE = "backend/models/models/dl/DeepLearning"
+    ML_DIR  = BASE_DIR / "ml"
+    #DL_BASE = "backend/models/models/dl/DeepLearning"
  
-    DL_DIRS = {
-        "statedict":   os.path.join(DL_BASE, "v1_statedict"),
-        "torchscript": os.path.join(DL_BASE, "v2_torchscript"),
-        "onnx":        os.path.join(DL_BASE, "v3_onnx"),
-    }
+    #DL_DIRS = {
+    #    "statedict":   os.path.join(DL_BASE, "v1_statedict"),
+    #    "torchscript": os.path.join(DL_BASE, "v2_torchscript"),
+    #    "onnx":        os.path.join(DL_BASE, "v3_onnx"),
+    #}
 
     def __init__(self):
         self.ml_models = {}
@@ -79,11 +82,11 @@ class ModelRegistry:
 
     def load_ml(self, model_name: str):
         if model_name == "binary":
-            self.ml_models["binary"] = joblib.load("models/models/ml/binary_model.joblib")
-            self.ml_vectorizers["binary"] = joblib.load("models/models/ml/binary_model.joblib")
+            self.ml_models["binary"] = joblib.load(BASE_DIR /"ml/binary_model.joblib")
+            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "binary_model.joblib")
         elif model_name == "model":
-            self.ml_models["model"] = joblib.load("models/models/ml/model_detection.joblib")
-            self.ml_vectorizers["model"] = joblib.load("models/models/ml/model_detection.joblib")
+            self.ml_models["model"] = joblib.load(BASE_DIR /"ml/model_detection.joblib")
+            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "ml/model_detection.joblib")
 
     """ def load(self,model_name, model_type):
         if model_type.equals("ml"):
