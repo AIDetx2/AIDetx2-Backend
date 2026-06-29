@@ -124,7 +124,7 @@ MODEL_LABEL_MAP   = {0: "deepseek", 1: "gpt", 2: "llama"}
 
 BASE_DIR = Path(__file__).parent
 
-REFERENCE_MODELS = (BASE_DIR / "models" / "models" / "reference_models_binary.joblib")
+REFERENCE_MODELS = (BASE_DIR / "models" / "reference_models_binary.joblib")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
