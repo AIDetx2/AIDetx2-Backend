@@ -24,9 +24,9 @@ app = FastAPI(lifespan=load_models)
 
 origins = [
     "http://localhost:5173",
-    "http://localhost:5174"
+    "http://localhost:5174",
     "http://127.0.0.1:5174",
-    "https://diogosilva1904.github.io/AIDext2-Frontend/"
+    "https://diogosilva1904.github.io",
 ]
 
 app.add_middleware(
