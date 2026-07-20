@@ -81,9 +81,9 @@ class FeatureExtractor:
         features["burstiness"]            = self.feat.burstiness(words)
 
         # ── Syntactic ─────────────────────────────────────────────────────
-        pos = self.feat.pos_distribution(text)
-        for tag, val in pos.items():
-            features[f"pos_{tag}"] = val
+        #pos = self.feat.pos_distribution(text)
+        #for tag, val in pos.items():
+        #    features[f"pos_{tag}"] = val
 
         # ── AI-specific markers ───────────────────────────────────────────
         #features["hedge_word_ratio"]        = self.feat.hedge_word_ratio(words)

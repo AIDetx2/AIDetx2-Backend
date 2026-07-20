@@ -12,3 +12,7 @@ torch
 transformers
 fastapi
 uvicorn[standard]
+pypdf
+python-docx
+pdfplumber
+pymupdf

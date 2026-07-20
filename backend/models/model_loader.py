@@ -16,6 +16,10 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).parent
 
+BINARY_LABEL_MAP = {0: "Human", 1: "AI"}
+MODEL_LABEL_MAP  = {0: "deepseek", 1: "gpt_oss", 2: "llama", 3: "mistral"}
+
+
  
 """ class BinaryClassifier(nn.Module):
     def __init__(self, model_name: str, dropout: float = 0.3):
@@ -44,7 +48,7 @@ class TemperatureScaler(nn.Module):
         return logits / self.temperature.clamp(min=1e-3)
  """
 class ModelRegistry:
-    ML_DIR  = BASE_DIR / "ml"
+    #ML_DIR  = BASE_DIR / "ml"
     #DL_BASE = "backend/models/models/dl/DeepLearning"
  
     #DL_DIRS = {
@@ -58,6 +62,7 @@ class ModelRegistry:
         self.ml_vectorizers = {}
         self.dl_models = {}
         self.dl_vectorizer = {}
+        self.ml_dir = BASE_DIR / "ml"
 
         # DL — only one variant is loaded at a time
         self.dl_variant:    str | None = None
@@ -84,11 +89,11 @@ class ModelRegistry:
         print("BASE_DIR:", BASE_DIR)
         print("Files in BASE_DIR:", list(BASE_DIR.rglob("*.joblib")))
         if model_name == "binary":
-            self.ml_models["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "binary_model.joblib")
-            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "binary_model.joblib")
+            self.ml_models["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "best_model_no_pos.joblib")
+            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "best_model_no_pos.joblib")
         elif model_name == "model":
-            self.ml_models["model"] = joblib.load(BASE_DIR / "models" / "ml" / "model_detection.joblib")
-            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "models" / "ml" / "model_detection.joblib")
+            self.ml_models["model"] = joblib.load(BASE_DIR / "models" / "ml" / "ai_model.joblib")
+            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "models" / "ml" / "ai_model.joblib")
 
     """ def load(self,model_name, model_type):
         if model_type.equals("ml"):

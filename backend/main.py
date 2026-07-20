@@ -1,8 +1,8 @@
 from fastapi import FastAPI
-""" from api.routes import router
-from models.model_loader import registry """
-from backend.api.routes import router
-from backend.models.model_loader import registry
+from api.routes import router
+from models.model_loader import registry
+""" from backend.api.routes import router
+from backend.models.model_loader import registry """
 from contextlib import asynccontextmanager
 import nltk
 from fastapi.middleware.cors import CORSMiddleware

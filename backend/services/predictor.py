@@ -1,126 +1,20 @@
-""" from models.model_loader import registry
+from models.model_loader import registry
 from pipeline.preprocessing import clean_text
 from pipeline.features_extractor import FeatureExtractor
-import joblib
-import pandas as pd
-import numpy as np
-
-def predict_text(text, model_name, model_type):
-    if model_name == "binary/model":
-        return predict_binary_then_model(text, model_type)
-    elif model_name == "binary":
-        label, confidence, gen_model = predict_binary(text, model_name, model_type)
-        return { "label": label, "confidence": confidence, "gen_model":gen_model }
-    elif model_name == "model":
-        label, confidence = predict_model(text, model_name, model_type)
-        return { "label": "AI", "confidence": confidence,"gen_model":label }
-
-
-def predict_binary(text, model_name, model_type, reference_models_path="models/models/reference_models_binary.joblib"):
-    if model_type == "ml":
-        model = registry.ml_models[model_name]
-    else:
-        model = registry.dl_models[model_name]
-
-    reference_models = joblib.load(reference_models_path)
-    extractor = FeatureExtractor(reference_models=reference_models)
-
-    features = extractor.extract(text)
-    df_row = pd.DataFrame([features])
-
-    pred = model.predict(df_row)[0]
-    label = "AI" if pred == 1 else "Human"
-
-    gen_model = "Binary"
-
-    confidence = None
-    try:
-        if hasattr(model.named_steps["clf"], "predict_proba"):
-            prob = model.predict_proba(df_row)[0]
-            confidence = float(max(prob))
-        elif hasattr(model.named_steps["clf"], "decision_function"):
-            score = model.decision_function(df_row)[0]
-            confidence = float(1 / (1 + np.exp(-abs(score))))
-    except Exception:
-        pass
-
-    return label, confidence, gen_model
-
-
-def predict_model(text, model_name, model_type, reference_models_path="models/models/reference_models_binary.joblib"):
-    if model_type == "ml":
-        model = registry.ml_models[model_name]
-    else:
-        model = registry.dl_models[model_name]
-
-    reference_models = joblib.load(reference_models_path)
-    extractor = FeatureExtractor(reference_models=reference_models)
-
-    features = extractor.extract(text)
-    df_row = pd.DataFrame([features])
-
-    pred = model.predict(df_row)[0]
-
-    # Multiclass label mapping
-    label_map = {0: "deepseek", 1: "gpt", 2: "llama"}
-    label = label_map.get(pred, "unknown")
-
-    # For multiclass, predict_proba gives one prob per class — take the max
-    confidence = None
-    print("c",model.named_steps["clf"]),
-    try:
-        if hasattr(model.named_steps["clf"], "predict_proba"):
-            print("hello")
-            probs = model.predict_proba(df_row)[0]
-            confidence = float(max(probs))
-        elif hasattr(model.named_steps["clf"], "decision_function"):
-            print("hello2")
-            scores = model.decision_function(df_row)[0]  # shape (n_classes,)
-            exp_scores = np.exp(scores - np.max(scores))  # softmax for stability
-            softmax = exp_scores / exp_scores.sum()
-            confidence = float(max(softmax))
-    except Exception:
-        pass
-
-    return label, confidence
-
-
-def predict_binary_then_model(text, model_type):
-    label, confidence,gen_model = predict_binary(text, "binary", model_type)
-
-    if label == "Human":
-        return {
-            "label": "Human",
-            "confidence": confidence,
-            "model_detected": "Human",
-            "model_confidence": 0,
-            "gen_model": "Human"
-        }
-
-    detected_model, model_confidence = predict_model(text, "model", model_type)
-    return {
-        "label": "AI",
-        "confidence": confidence,
-        "model_detected": detected_model,
-        "model_confidence": model_confidence,
-        "gen_model":detected_model
-    } """
-
-""" from models.model_loader import registry
-from pipeline.preprocessing import clean_text
-from pipeline.features_extractor import FeatureExtractor """
-from backend.models.model_loader import registry
+""" from backend.models.model_loader import registry
 from backend.pipeline.preprocessing import clean_text
-from backend.pipeline.features_extractor import FeatureExtractor
+from backend.pipeline.features_extractor import FeatureExtractor """
 import joblib
 import pandas as pd
 from pathlib import Path
 import numpy as np
+import json
 
 
 # ── Label maps ────────────────────────────────────────────────────────────────
 BINARY_LABEL_MAP  = {0: "Human", 1: "AI"}
-MODEL_LABEL_MAP   = {0: "deepseek", 1: "gpt", 2: "llama"}
+MODEL_LABEL_MAP  = {0: "deepseek", 1: "gpt_oss", 2: "llama", 3: "mistral"}
+
 
 BASE_DIR = Path(__file__).parent
 
@@ -136,17 +30,50 @@ def predict_text(text, model_name, model_type):
         return predict_binary_then_model(text, model_type)
 
     elif model_name == "binary":
-        label, confidence, gen_model = predict_binary(text, model_name, model_type)
-        return {"label": label, "confidence": confidence, "gen_model": gen_model}
+        label, prob_ai, prob_human, gen_model,features = predict_binary(text, model_name, model_type)
+        return {"label": label, "probai": prob_ai, "probhuman":prob_human ,"probmodel":None, "gen_model": gen_model,"features":features}
 
     elif model_name == "model":
-        label, confidence = predict_model(text, model_name, model_type)
-        return {"label": "AI", "confidence": confidence, "gen_model": label}
+        label, probai, probhuman, probmodel,features = predict_model(text, model_name, model_type)
+        return {"label": "AI", "probai":probai, "probhuman":probhuman, "probmodel":probmodel, "gen_model": label,"features":features}
 
+
+# ── Confidence helpers ────────────────────────────────────────────────────
+
+def _confidence_binary(self, model, df_row: pd.DataFrame) -> float:
+    clf = model.named_steps["clf"]
+    if hasattr(clf, "predict_proba"):
+        return float(max(model.predict_proba(df_row)[0]))
+    elif hasattr(clf, "decision_function"):
+        score = model.decision_function(df_row)[0]
+        return float(1 / (1 + np.exp(-abs(score))))
+    return 0.0
+
+def _confidence_multiclass(model, X: pd.DataFrame) -> float:
+    clf = model.named_steps["clf"]
+    if hasattr(clf, "predict_proba"):
+        return float(max(model.predict_proba(X)[0]))
+    elif hasattr(clf, "decision_function"):
+        scores  = model.decision_function(X)[0]
+        exp_s   = np.exp(scores - np.max(scores))
+        softmax = exp_s / exp_s.sum()
+        return float(max(softmax))
+    return 0.0
 
 # ══════════════════════════════════════════════════════════════════════════════
 # BINARY PREDICTION
 # ══════════════════════════════════════════════════════════════════════════════
+
+def _proba_binary(model, df_row: pd.DataFrame) -> tuple[float, float]:
+        clf = model.named_steps["clf"]
+        if hasattr(clf, "predict_proba"):
+            proba = model.predict_proba(df_row)[0]
+            return float(proba[0]), float(proba[1])  # (prob_human, prob_ai)
+        elif hasattr(clf, "decision_function"):
+            score = model.decision_function(df_row)[0]
+            prob_ai = float(1 / (1 + np.exp(-score)))
+            return 1 - prob_ai, prob_ai
+        return 0.0, 0.0
 
 def predict_binary(text, model_name, model_type,
                    reference_models_path=REFERENCE_MODELS):
@@ -171,8 +98,12 @@ def predict_binary(text, model_name, model_type,
     pred  = model.predict(df_row)[0]
     label = BINARY_LABEL_MAP.get(pred, "Unknown")
 
-    confidence = _sklearn_confidence(model, df_row)
-    return label, confidence, "Binary"
+    prob_human, prob_ai = _proba_binary(model, df_row)
+    print(f"Prediction: {pred} ({label})")
+    print(f"P(Human): {prob_human:.4f}  P(AI): {prob_ai:.4f}")
+
+    #confidence = _sklearn_confidence(model, df_row)
+    return label, prob_ai, prob_human, "Binary", features
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -194,14 +125,21 @@ def predict_model(text, model_name, model_type,
 
     reference_models = joblib.load(reference_models_path)
     extractor        = FeatureExtractor(reference_models=reference_models)
-    features         = extractor.extract(text)
-    df_row           = pd.DataFrame([features])
+    with open(BASE_DIR / "models" / "model_feature_order.json") as f:
+        model_feature_order = json.load(f)
+    features = extractor.extract(text)
+    df = pd.DataFrame([features])
+    df_row =df[model_feature_order]
+
+    #features         = extractor.extract(text)
+    #df_row           = pd.DataFrame([features])
 
     pred       = model.predict(df_row)[0]
     label      = MODEL_LABEL_MAP.get(pred, "unknown")
-    confidence = _sklearn_confidence_multiclass(model, df_row)
+    confidence = _confidence_multiclass(model, df_row)
+    #confidence = _sklearn_confidence_multiclass(model, df_row)
 
-    return label, confidence
+    return label, 0,0, confidence, features
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -209,24 +147,30 @@ def predict_model(text, model_name, model_type,
 # ══════════════════════════════════════════════════════════════════════════════
 
 def predict_binary_then_model(text, model_type):
-    label, confidence, gen_model = predict_binary(text, "binary", model_type)
+    label, prob_ai_bin, prob_human_bin, gen_model, features_binary = predict_binary(text, "binary", model_type)
 
     if label == "Human":
         return {
             "label":            "Human",
-            "confidence":       confidence,
+            "probai":       prob_ai_bin,
+            "probhuman":    prob_human_bin,
+            "probmodel":   None,
             "model_detected":   "Human",
             "model_confidence": 0,
             "gen_model":        "Human",
+            "features": features_binary,
         }
 
-    detected_model, model_confidence = predict_model(text, "model", model_type)
+    detected_model, prob_ai, prob_human, probmodel,features_model = predict_model(text, "model", model_type)
     return {
         "label":            "AI",
-        "confidence":       confidence,
+        "probai":       prob_ai_bin,
+        "probhuman":    prob_human_bin,
+        "probmodel":       probmodel,
         "model_detected":   detected_model,
-        "model_confidence": model_confidence,
+        "model_confidence": probmodel,
         "gen_model":        detected_model,
+        "features":  features_binary,
     }
 
 
