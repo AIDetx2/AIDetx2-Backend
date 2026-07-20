@@ -6,7 +6,6 @@ from schemas.request import ClassificationRequest
 from services.predictor import predict_text """
 from typing import Literal, Optional
 import io
-from pypdf import PdfReader
 from docx import Document
 import re
 import pymupdf
