@@ -46,14 +46,17 @@ class OverlappingWindowChar:
 
         for block in blocks:
             response = predict_text(block["text"], self.model_name, self.model_type)
-            print("Response", response)
+            #print("Response", response)
 
             results.append({
                 "start": block["start"],
                 "end": block["end"],
-                "score": response["confidence"],
+                "probai": response["probai"],
+                "probhuman":response["probhuman"],
+                "probmodel":response["probmodel"],
                 "label": response["label"],
-                "gen_model": response["gen_model"]
+                "gen_model": response["gen_model"],
+                "features": response["features"]
             })
 
         return results

@@ -1,6 +1,6 @@
 from pydantic import BaseModel
-from schemas.window import WindowPrediction
-""" from backend.schemas.window import WindowPrediction  """
+""" from schemas.window import WindowPrediction """
+from backend.schemas.window import WindowPrediction
 from typing import List, Literal
 
 

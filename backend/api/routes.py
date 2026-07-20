@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
-from services.Sliding_Window.overlapping_window import OverlappingWindow
+""" from services.Sliding_Window.overlapping_window import OverlappingWindow
 from services.Sliding_Window.overlapping_window_char import OverlappingWindowChar
 from schemas.response import PredictionResponse
 from schemas.request import ClassificationRequest
-from services.predictor import predict_text
+from services.predictor import predict_text """
 from typing import Literal, Optional
 import io
 from pypdf import PdfReader
@@ -11,11 +11,11 @@ from docx import Document
 import re
 import pdfplumber
 import pymupdf
-""" from backend.services.Sliding_Window.overlapping_window import OverlappingWindow
+from backend.services.Sliding_Window.overlapping_window import OverlappingWindow
 from backend.services.Sliding_Window.overlapping_window_char import OverlappingWindowChar
 from backend.schemas.response import PredictionResponse
 from backend.schemas.request import ClassificationRequest
-from backend.services.predictor import predict_text  """
+from backend.services.predictor import predict_text
 from collections import Counter
 
 PAGE_NUMBER_PATTERNS = (

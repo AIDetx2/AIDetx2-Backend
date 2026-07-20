@@ -1,9 +1,9 @@
-from models.model_loader import registry
+""" from models.model_loader import registry
 from pipeline.preprocessing import clean_text
-from pipeline.features_extractor import FeatureExtractor
-""" from backend.models.model_loader import registry
+from pipeline.features_extractor import FeatureExtractor """
+from backend.models.model_loader import registry
 from backend.pipeline.preprocessing import clean_text
-from backend.pipeline.features_extractor import FeatureExtractor """
+from backend.pipeline.features_extractor import FeatureExtractor
 import joblib
 import pandas as pd
 from pathlib import Path
