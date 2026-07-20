@@ -9,7 +9,6 @@ import io
 from pypdf import PdfReader
 from docx import Document
 import re
-import pdfplumber
 import pymupdf
 from backend.services.Sliding_Window.overlapping_window import OverlappingWindow
 from backend.services.Sliding_Window.overlapping_window_char import OverlappingWindowChar

@@ -12,7 +12,6 @@ torch
 transformers
 fastapi
 uvicorn[standard]
-pypdf
+python-multipart
 python-docx
-pdfplumber
 pymupdf
