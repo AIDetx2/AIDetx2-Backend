@@ -84,9 +84,12 @@ class OverlappingWindow:
             results.append({
                 "start": block["start"],
                 "end": block["end"],
-                "score": response["confidence"],
+                "probai": response["probai"],
+                "probhuman":response["probhuman"],
+                "probmodel":response["probmodel"],
                 "label": response["label"],
-                "gen_model": response["gen_model"]
+                "gen_model": response["gen_model"],
+                "features": response["features"]
             })
 
         return results

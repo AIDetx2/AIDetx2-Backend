@@ -35,7 +35,7 @@ def predict_text(text, model_name, model_type):
 
     elif model_name == "model":
         label, probai, probhuman, probmodel,features = predict_model(text, model_name, model_type)
-        return {"label": "AI", "probai":probai, "probhuman":probhuman, "probmodel":probmodel, "gen_model": label,"features":features}
+        return {"label": 1, "probai":probai, "probhuman":probhuman, "probmodel":probmodel, "gen_model": label,"features":features}
 
 
 # ── Confidence helpers ────────────────────────────────────────────────────
@@ -96,7 +96,8 @@ def predict_binary(text, model_name, model_type,
     df_row           = pd.DataFrame([features])
 
     pred  = model.predict(df_row)[0]
-    label = BINARY_LABEL_MAP.get(pred, "Unknown")
+    label = pred
+    #label = BINARY_LABEL_MAP.get(pred, "Unknown")
 
     prob_human, prob_ai = _proba_binary(model, df_row)
     print(f"Prediction: {pred} ({label})")
@@ -149,9 +150,9 @@ def predict_model(text, model_name, model_type,
 def predict_binary_then_model(text, model_type):
     label, prob_ai_bin, prob_human_bin, gen_model, features_binary = predict_binary(text, "binary", model_type)
 
-    if label == "Human":
+    if label == 0:
         return {
-            "label":            "Human",
+            "label":            0,
             "probai":       prob_ai_bin,
             "probhuman":    prob_human_bin,
             "probmodel":   None,
@@ -163,7 +164,7 @@ def predict_binary_then_model(text, model_type):
 
     detected_model, prob_ai, prob_human, probmodel,features_model = predict_model(text, "model", model_type)
     return {
-        "label":            "AI",
+        "label":            1,
         "probai":       prob_ai_bin,
         "probhuman":    prob_human_bin,
         "probmodel":       probmodel,

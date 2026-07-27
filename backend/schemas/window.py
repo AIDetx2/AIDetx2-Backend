@@ -8,5 +8,5 @@ class WindowPrediction(BaseModel):
     probhuman:float
     probmodel: float | None = None
     gen_model: str
-    label: str 
+    label: int 
     features: Dict[str, float] = Field(default_factory=dict)
