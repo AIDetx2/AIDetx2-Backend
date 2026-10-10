@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).parent
 
 BINARY_LABEL_MAP = {0: "Human", 1: "AI"}
-MODEL_LABEL_MAP  = {0: "deepseek", 1: "gpt_oss", 2: "llama", 3: "mistral"}
+MODEL_LABEL_MAP  = {0: "deepseek", 1: "gpt_oss", 2: "llama", 3: "mistral7b", 4: "mistral_nemo"}
 
 
  
@@ -86,14 +86,14 @@ class ModelRegistry:
         #missing dl
 
     def load_ml(self, model_name: str):
-        print("BASE_DIR:", BASE_DIR)
-        print("Files in BASE_DIR:", list(BASE_DIR.rglob("*.joblib")))
+        #print("BASE_DIR:", BASE_DIR)
+        #print("Files in BASE_DIR:", list(BASE_DIR.rglob("*.joblib")))
         if model_name == "binary":
-            self.ml_models["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "best_model_no_pos.joblib")
-            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "best_model_no_pos.joblib")
+            self.ml_models["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "binary" /"model_XGB.joblib")
+            self.ml_vectorizers["binary"] = joblib.load(BASE_DIR / "models" / "ml" / "binary" /"model_XGB.joblib")
         elif model_name == "model":
-            self.ml_models["model"] = joblib.load(BASE_DIR / "models" / "ml" / "ai_model.joblib")
-            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "models" / "ml" / "ai_model.joblib")
+            self.ml_models["model"] = joblib.load(BASE_DIR / "models" / "ml" / "multiclass" /"model_MLP.joblib")
+            self.ml_vectorizers["model"] = joblib.load(BASE_DIR / "models" / "ml" / "multiclass" /"model_MLP.joblib")
 
     """ def load(self,model_name, model_type):
         if model_type.equals("ml"):

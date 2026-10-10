@@ -78,7 +78,7 @@ class OverlappingWindow:
 
         for block in blocks:
             response = predict_text(block["text"], self.model_name,self.model_type)
-            print("Response",response)
+            #print("Response",response)
         
 
             results.append({

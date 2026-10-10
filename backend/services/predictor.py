@@ -13,12 +13,13 @@ import json
 
 # ── Label maps ────────────────────────────────────────────────────────────────
 BINARY_LABEL_MAP  = {0: "Human", 1: "AI"}
-MODEL_LABEL_MAP  = {0: "deepseek", 1: "gpt_oss", 2: "llama", 3: "mistral"}
+MODEL_LABEL_MAP  = {0: "deepseek", 1: "gpt_oss", 2: "llama", 3: "mistral7b", 4: "mistral_nemo"}
 
 
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).parent.parent
 
-REFERENCE_MODELS = (BASE_DIR / "models" / "reference_models_binary.joblib")
+REFERENCE_MODELS_BINARY = (BASE_DIR / "models" / "models" / "ml" / "binary" / "reference_models_binary_final.joblib")
+REFERENCE_MODELS_MULTICLASS = (BASE_DIR / "models" / "models" / "ml" / "multiclass" / "reference_models_ai.joblib")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -76,7 +77,7 @@ def _proba_binary(model, df_row: pd.DataFrame) -> tuple[float, float]:
         return 0.0, 0.0
 
 def predict_binary(text, model_name, model_type,
-                   reference_models_path=REFERENCE_MODELS):
+                   reference_models_path=REFERENCE_MODELS_BINARY):
 
     if model_type == "dl":
         # ── DL path: use registry.predict_dl() which handles all three variants ──
@@ -100,8 +101,8 @@ def predict_binary(text, model_name, model_type,
     #label = BINARY_LABEL_MAP.get(pred, "Unknown")
 
     prob_human, prob_ai = _proba_binary(model, df_row)
-    print(f"Prediction: {pred} ({label})")
-    print(f"P(Human): {prob_human:.4f}  P(AI): {prob_ai:.4f}")
+    #print(f"Prediction: {pred} ({label})")
+    #print(f"P(Human): {prob_human:.4f}  P(AI): {prob_ai:.4f}")
 
     #confidence = _sklearn_confidence(model, df_row)
     return label, prob_ai, prob_human, "Binary", features
@@ -112,7 +113,7 @@ def predict_binary(text, model_name, model_type,
 # ══════════════════════════════════════════════════════════════════════════════
 
 def predict_model(text, model_name, model_type,
-                  reference_models_path=REFERENCE_MODELS):
+                  reference_models_path=REFERENCE_MODELS_MULTICLASS):
 
     if model_type == "dl":
         # Placeholder — add a DL model-detection model here when available
@@ -126,7 +127,7 @@ def predict_model(text, model_name, model_type,
 
     reference_models = joblib.load(reference_models_path)
     extractor        = FeatureExtractor(reference_models=reference_models)
-    with open(BASE_DIR / "models" / "model_feature_order.json") as f:
+    with open(BASE_DIR / "models" / "models" / "ml" / "multiclass" /"feature_order.json") as f:
         model_feature_order = json.load(f)
     features = extractor.extract(text)
     df = pd.DataFrame([features])

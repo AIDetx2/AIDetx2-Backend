@@ -1,7 +1,0 @@
-{
-  "threshold": 0.6551020408163265,
-  "temp_weight": 1.0,
-  "model_name": "bert-base-uncased",
-  "dropout": 0.3,
-  "max_length": 512
-}

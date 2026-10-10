@@ -34,11 +34,11 @@ class FeatureExtractor:
         # ── NCD ───────────────────────────────────────────────────────────
         if "human_bytes" in self.reference_models:
             features["ncd_human"] = self.feat.ncd(
-                text, self.reference_models["human_bytes"], compressor="bz2"
+                text, self.reference_models["human_bytes"]
             )
         if "ai_bytes" in self.reference_models:
             features["ncd_ai"] = self.feat.ncd(
-                text, self.reference_models["ai_bytes"], compressor="bz2"
+                text, self.reference_models["ai_bytes"]
             )
         if features.get("ncd_human") is not None and features.get("ncd_ai") is not None:
             features["ncd_diff"] = features["ncd_human"] - features["ncd_ai"]
@@ -46,11 +46,11 @@ class FeatureExtractor:
         # ── NCSD ──────────────────────────────────────────────────────────
         if "human_bytes" in self.reference_models:
             features["ncsd_human"] = self.feat.ncsd(
-                text, self.reference_models["human_bytes"], compressor="bz2"
+                text, self.reference_models["human_bytes"]
             )
         if "ai_bytes" in self.reference_models:
             features["ncsd_ai"] = self.feat.ncsd(
-                text, self.reference_models["ai_bytes"], compressor="bz2"
+                text, self.reference_models["ai_bytes"]
             )
         if features.get("ncsd_human") is not None and features.get("ncsd_ai") is not None:
             features["ncsd_diff"] = features["ncsd_human"] - features["ncsd_ai"] 
