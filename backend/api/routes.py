@@ -38,7 +38,6 @@ router = APIRouter()
 def remove_headers(pages: list[str]) -> list[str]:
     header_counter = Counter()
 
-    # Count first 3 non-empty lines of every page except first
     for page in pages[1:]:
         lines = [l.strip() for l in page.splitlines() if l.strip()]
 
@@ -119,27 +118,27 @@ def remove_page_numbers(pages: list[str]) -> list[str]:
 def get_window_config_words(text: str):
     word_count = len(text.split())
 
-    if word_count < 200:
+    if word_count < 50:
         return None, None
+    elif word_count < 200:
+        return word_count, word_count 
     elif word_count < 1000:
-        return 100, 50
-    elif word_count < 3000:
-        return 150, 75
+        return 400, 200
     else:
-        return 200, 100
+        return 500, 250
 
 
 def get_window_config_chars(text: str):
     char_count = len(text)
 
-    if char_count < 1000:
+    if char_count < 300:
         return None, None
-    elif char_count < 5000:
-        return 500, 250
-    elif char_count < 15000:
-        return 750, 375
+    elif char_count < 1200:
+        return char_count, char_count
+    elif char_count < 6000:
+        return 2400, 1200
     else:
-        return 1000, 500
+        return 3000, 1500
 
 
 def get_window_config(text: str, window_type: str):
@@ -188,14 +187,9 @@ END_HEADERS = (
 def clean_extracted_text(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
 
-    # Remove excessive blank lines
     text = re.sub(r"\n{3,}", "\n\n", text)
 
     lines = [l.strip() for l in text.split("\n")]
-
-    # -------------------------------------------------------
-    # 1. Find the real start of the document
-    # -------------------------------------------------------
 
     start = 0
 
@@ -206,8 +200,6 @@ def clean_extracted_text(text: str) -> str:
             start = i + 1
             break
 
-    # If no Abstract/Introduction/etc. exists,
-    # remove obvious title block.
     if start == 0:
         while (
             start < min(15, len(lines))
@@ -217,10 +209,6 @@ def clean_extracted_text(text: str) -> str:
             )
         ):
             start += 1
-
-    # -------------------------------------------------------
-    # 2. Find the end
-    # -------------------------------------------------------
 
     end = len(lines)
 
@@ -233,21 +221,9 @@ def clean_extracted_text(text: str) -> str:
 
     text = "\n".join(lines[start:end])
 
-    # -------------------------------------------------------
-    # 3. Fix PDF hyphenation
-    # -------------------------------------------------------
-
     text = re.sub(r"(\w)-\n(\w)", r"\1\2", text)
 
-    # -------------------------------------------------------
-    # 4. Merge wrapped lines
-    # -------------------------------------------------------
-
     text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
-
-    # -------------------------------------------------------
-    # 5. Remove duplicated spaces
-    # -------------------------------------------------------
 
     text = re.sub(r"[ \t]+", " ", text)
 
@@ -271,20 +247,6 @@ async def extract_text_from_file(file: UploadFile) -> str:
         raise HTTPException(400, "Could not extract text. PDF may be scanned/image-based.")
 
     return clean_extracted_text(text)
-
-
-""" def extract_pdf_text(content: bytes) -> str:
-    doc = pymupdf.open(stream=content, filetype="pdf")
-
-    pages = []
-
-    for page in doc:
-        text = page.get_text("text")
-        pages.append(text)
-
-    doc.close()
-
-    return "\n".join(pages) """
 
 def extract_pdf_text(content: bytes) -> str:
     doc = pymupdf.open(stream=content, filetype="pdf")
@@ -328,8 +290,6 @@ async def predict_file(
 
     return _run_prediction(text, model_name, model_type, window_type)
 
-
-# Extract shared logic into helper
 def _run_prediction(text: str, model_name: str, model_type: str, window_type: str) -> dict:
     window_size, stride = get_window_config(text, window_type)
 
@@ -360,51 +320,3 @@ def _run_prediction(text: str, model_name: str, model_type: str, window_type: st
         "stride": stride,
         "results": results,
     }
-
-""" @router.post("/predict", response_model=PredictionResponse)
-def predict(request: ClassificationRequest):
-    window_size, stride = get_window_config(request.text, request.window_type)
-
-    # Short text — skip sliding window, single prediction
-    if window_size is None:
-        response = predict_text(request.text, request.model_name, request.model_type)
-        print("Response",response)
-        print("ahhhhhhhhhhhhhhhhhh",response["features"])
-        print("lololo",type(response["features"]))
-
-        return {
-            "model": request.model_name,
-            "window_type": request.window_type,
-            "window_size": 0,
-            "stride": 0,
-            "results": [
-                {
-                    "start": 0,
-                    "end": len(request.text),
-                    "score": response["confidence"],
-                    "label": response["label"],
-                    "gen_model": response["gen_model"],
-                    "features":response["features"]
-
-                }
-            ]
-        }
-
-    window = build_window(
-        window_type=request.window_type,
-        block_size=window_size,
-        stride=stride,
-        model_name=request.model_name,
-        model_type=request.model_type
-    )
-
-    results = window.predict(request.text)
-    print("ahahahahahahah",results)
-
-    return {
-        "model": request.model_name,
-        "window_type": request.window_type,
-        "window_size": window_size,
-        "stride": stride,
-        "results": results,
-    } """

@@ -1,3 +1,8 @@
+# AIDetx2 - Web interface for AI-generated text detection.
+# Copyright (C) 2026 Diogo Silva
+# Licensed under the GNU GPL-3.0-or-later.
+# See the LICENSE file for details.
+
 from fastapi import FastAPI
 """ from api.routes import router
 from models.model_loader import registry """
@@ -12,8 +17,6 @@ from fastapi.middleware.cors import CORSMiddleware
 @asynccontextmanager
 async def load_models(app: FastAPI):
     #registry.load_all()
-    # ── Change dl_variant here to switch what loads at startup ────────────────
-    # Options: "statedict" | "torchscript"(problem cuda/pytorch version ) | "onnx"
     registry.load_all(dl_variant="statedict")
     nltk.download('punkt_tab')
     nltk.download('averaged_perceptron_tagger_eng')

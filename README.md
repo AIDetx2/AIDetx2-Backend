@@ -26,7 +26,7 @@ The backend supports binary AI-text detection, AI model detection, or both simul
 
 AIDetX2 follows a client-server architecture in which the React-based frontend provides the user interface, while the FastAPI backend handles server-side text processing and model inference.
 
-![AIDetx2 Backend Architecture](media/aidext2_arch_backend.png)
+![AIDetx2 Backend Architecture](media/arq_website_backend_up.png)
 
 The frontend communicates with the backend through a REST API. When a user submits text or a document for analysis, the request is sent to the FastAPI backend, where the input is processed before being passed to the available detection models. The resulting predictions are then returned to the frontend for presentation to the user.
 
@@ -36,7 +36,7 @@ The backend is composed of three main stages: **text processing**, **detection m
 
 The backend inference pipeline describes the processing performed after a prediction request is received.
 
-![AIDetx2 Backend Inference Pipeline](media/pipeline.png)
+![AIDetx2 Backend Inference Pipeline](media/pipeline_up.png)
 
 The pipeline can be summarized as follows:
 
@@ -124,7 +124,7 @@ The resulting predictions contain the selected model and window configuration, t
 
 ### Requirements
 
-The backend requires **Python 3** and the dependencies listed in `requirements.txt`.
+The backend requires **Python 3.11** and the dependencies listed in `requirements.txt`.
 
 The main dependencies include:
 
@@ -345,4 +345,4 @@ The deployed backend is consumed by the AIDetX2 frontend through its REST API.
 
 ## License
 
-See the repository license for information about the use and distribution of this project.
+This project is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). See the [LICENSE](LICENSE.md) file for details.
